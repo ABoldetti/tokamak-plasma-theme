@@ -49,3 +49,14 @@ All 122 SVGs, `.colors`, `.json`, and Aurorae configs are generated reproducibly
 ```bash
 python3 scripts/generate_theme.py
 ```
+
+The generated theme directories are not committed to the repository. To build an
+installable bundle (extract it and run `./install.sh`), use:
+
+```bash
+python3 scripts/generate_theme.py --tarball
+```
+
+This writes `dist/tokamak-plasma-theme-<version>.tar.gz`. Ready-made tarballs for
+each release are attached to the [GitHub releases](https://github.com/ABoldetti/tokamak-plasma-theme/releases)
+page, so you can install the theme without running the generator.

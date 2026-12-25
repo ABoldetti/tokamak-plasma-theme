@@ -6,6 +6,7 @@ look-and-feel/
 
 # Distribution archives
 *.tar.gz
+dist/
 
 # Python
 __pycache__/

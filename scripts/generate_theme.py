@@ -11,6 +11,7 @@ Design reference: https://nicco.love/tokamak/design/
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -1928,12 +1929,51 @@ panel.addWidget("org.kde.plasma.showdesktop")
 """
     write_text(ldir / "contents" / "layouts" / "org.kde.plasma.desktop-layout.js", layout_js)
 
+    # Hand-made preview image shipped in the committed `previews/` folder
+    src_preview = ROOT / "previews" / f"{pkg_id}.png"
+    if src_preview.exists():
+        dest_dir = ldir / "contents" / "previews"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_preview, dest_dir / "preview.png")
+
+
+# ---------------------------------------------------------------------------
+# Distribution Tarball
+# ---------------------------------------------------------------------------
+
+TARBALL_TOP = "tokamak-plasma-theme"
+TARBALL_DIRS = ["color-schemes", "desktoptheme", "aurorae", "look-and-feel", "preview"]
+TARBALL_FILES = ["install.sh", "README.md", "scripts/generate_theme.py"]
+
+
+def create_tarball() -> Path:
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    tar_path = dist / f"{TARBALL_TOP}-{VERSION}.tar.gz"
+    with tarfile.open(tar_path, "w:gz", format=tarfile.GNU_FORMAT) as tf:
+        for rel in sorted(TARBALL_FILES):
+            tf.add(ROOT / rel, arcname=f"{TARBALL_TOP}/{rel}")
+        for d in sorted(TARBALL_DIRS):
+            tf.add(ROOT / d, arcname=f"{TARBALL_TOP}/{d}")
+    print(f"Tarball: {tar_path} ({tar_path.stat().st_size // 1024} KB)")
+    return tar_path
+
 
 # ---------------------------------------------------------------------------
 # Entry Point
 # ---------------------------------------------------------------------------
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Generate the Tokamak KDE Plasma 6 theme suite.",
+    )
+    parser.add_argument(
+        "--tarball",
+        action="store_true",
+        help="Pack the generated theme into dist/tokamak-plasma-theme-<version>.tar.gz",
+    )
+    args = parser.parse_args()
+
     print("Generating Tokamak KDE Plasma 6 theme suite...")
     # Clean generated subdirs cleanly
     for sub in ["color-schemes", "desktoptheme", "aurorae", "look-and-feel"]:
@@ -1960,6 +2000,10 @@ def main() -> None:
     # 5. Summary counts
     svg_count = sum(1 for _ in ROOT.rglob("*.svg"))
     print(f"Done! Generated {svg_count} SVG assets across Light, Dark, and Adaptive themes.")
+
+    # 6. Optional distribution tarball
+    if args.tarball:
+        create_tarball()
 
 
 if __name__ == "__main__":
